@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>使命召唤：潮生战区 · 远洋海钓</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ================= LOBBY ================= -->
+  <section id="lobby" class="screen">
+    <div id="lobby-bg" class="backdrop"></div>
+    <div class="backdrop-vignette"></div>
+
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-mark">TB</div>
+        <div class="brand-text">
+          <b>使命召唤：潮生战区</b>
+          <small>CALL OF DUTY · TIDEBORN &amp; FLEET</small>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="play">战区作战 (5图)</button>
+        <button class="nav-tab" data-tab="fleet">远洋开船与海钓 (3船)</button>
+        <button class="nav-tab" data-tab="loadout">军械库</button>
+        <button class="nav-tab" data-tab="settings">系统设置</button>
+      </nav>
+
+      <div class="nav-status">
+        <span class="status-dot"></span>
+        <span>原始模型直读 · <em id="quality-badge">完整原貌</em></span>
+      </div>
+    </header>
+
+    <main class="lobby-body">
+      <!-- TAB: PLAY (5 CAMPUS COMBAT MAPS) -->
+      <div id="tab-play" class="tab-panel active">
+        <div class="hero-card">
+          <div class="hero-kicker">
+            <span id="hero-index">01</span>
+            <span class="sep">/</span>
+            <span id="hero-sector">青岛 · 崂山</span>
+            <span class="pill" id="hero-type">大型校区</span>
+          </div>
+          <h1 id="hero-name">崂山校区</h1>
+          <div class="hero-en" id="hero-en">LAOSHAN CAMPUS</div>
+          <p id="hero-brief">以图书馆与前广场为核心战区，樱花大道与源石广场构成三条经典交火线。</p>
+
+          <div class="hero-options">
+            <div class="opt-group">
+              <label>作战模式</label>
+              <div class="seg-buttons" id="mode-selector">
+                <button class="seg active" data-mode="tdm">团队死斗</button>
+                <button class="seg" data-mode="dom">据点争夺</button>
+                <button class="seg" data-mode="survival">波次生存</button>
+              </div>
+            </div>
+            <div class="opt-group">
+              <label>敌军难度</label>
+              <div class="seg-buttons" id="diff-selector">
+                <button class="seg" data-diff="recruit">新兵</button>
+                <button class="seg active" data-diff="veteran">老兵</button>
+                <button class="seg" data-diff="specops">特战</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-loadout-strip">
+            <div class="mini-weapon"><small>主武器</small><b id="strip-primary">M4A1 · 深蓝改</b></div>
+            <div class="mini-weapon"><small>副武器</small><b>X16 · 战术副武</b></div>
+            <div class="mini-weapon"><small>人物升级</small><b>写实战术干员 + 击倒特效</b></div>
+            <div class="mini-weapon"><small>模型规格</small><b id="strip-size">350 MB 完整原貌</b></div>
+          </div>
+
+          <div class="hero-actions">
+            <button id="deploy-btn" class="btn-deploy">
+              <span class="btn-deploy-main">立即部署作战</span>
+              <span class="btn-deploy-sub">DEPLOY TO CAMPUS WARZONE</span>
+            </button>
+            <button class="btn-secondary accent-amber" data-jump-tab="fleet">去开船与海钓</button>
+            <button class="btn-secondary" data-jump-tab="loadout">配装</button>
+          </div>
+        </div>
+
+        <aside class="quick-map-rail">
+          <div class="rail-header">陆地战区 · 5 大真实校区</div>
+          <div id="quick-map-list" class="quick-list"></div>
+          <div class="rail-footer-hint">科考船已移至「远洋开船与海钓」驾驶垂钓</div>
+        </aside>
+      </div>
+
+      <!-- TAB: FLEET (3 DRIVABLE SHIPS & FISHING) -->
+      <div id="tab-fleet" class="tab-panel">
+        <div class="fleet-hero">
+          <div class="panel-header">
+            <h2>远洋开船与海钓 · TIDEBORN FLEET</h2>
+            <p>驾驶中国海洋大学 3 艘真实科考船原貌出海！掌舵巡航、鸣笛、自由走上甲板抛竿海钓 12 种海洋鱼类（含传说龙趸王）。</p>
+          </div>
+          <div id="ship-cards" class="ship-cards"></div>
+          <div class="fleet-actions">
+            <button id="sail-launch-btn" class="btn-deploy amber">
+              <span class="btn-deploy-main">启航出海 · 开船与海钓</span>
+              <span class="btn-deploy-sub">SAIL &amp; FISH ON DECK</span>
+            </button>
+            <div class="fleet-tips">
+              <span><kbd>W/S</kbd> 车钟调速</span>
+              <span><kbd>A/D</kbd> 操舵转向</span>
+              <span><kbd>B</kbd> 抛锚停船</span>
+              <span><kbd>H</kbd> 鸣笛</span>
+              <span><kbd>C</kbd> 切换驾驶台视角</span>
+              <span><kbd>F</kbd> 走上甲板海钓</span>
+              <span><kbd>T</kbd> 切换钓位</span>
+              <span><kbd>Tab</kbd> 渔获图鉴</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: LOADOUT -->
+      <div id="tab-loadout" class="tab-panel">
+        <div class="panel-header">
+          <h2>战术军械库 · GUNSMITH</h2>
+          <p>选择主武器进入战斗。击倒敌人后可补枪彻底消灭，爆头一击必杀并伴随头盔击飞特效！</p>
+        </div>
+        <div class="loadout-layout">
+          <div id="weapon-cards" class="weapon-cards"></div>
+          <div class="weapon-detail-panel">
+            <div class="wd-cat" id="wd-cat">突击步枪</div>
+            <h3 id="wd-name">M4A1 · 深蓝改</h3>
+            <div class="wd-cal" id="wd-cal">5.56×45 NATO · 全自动</div>
+            <div class="stat-bars">
+              <div class="stat-row"><span>伤害</span><div class="bar"><i id="bar-dmg"></i></div><b id="val-dmg">68</b></div>
+              <div class="stat-row"><span>射速</span><div class="bar"><i id="bar-rof"></i></div><b id="val-rof">76</b></div>
+              <div class="stat-row"><span>精准</span><div class="bar"><i id="bar-acc"></i></div><b id="val-acc">82</b></div>
+              <div class="stat-row"><span>机动</span><div class="bar"><i id="bar-mob"></i></div><b id="val-mob">78</b></div>
+            </div>
+            <div class="wd-meta">
+              <div><small>弹匣容量</small><b id="wd-mag">30 / 150</b></div>
+              <div><small>基础/爆头伤害</small><b id="wd-dmg-num">32 / 72</b></div>
+              <div><small>副武器</small><b>X16 (.45 ACP)</b></div>
+              <div><small>战术装备</small><b>破片雷 ×2 · 闪光 ×2</b></div>
+            </div>
+            <button class="btn-deploy small" data-jump-tab="play">确认配装并返回战区</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SETTINGS -->
+      <div id="tab-settings" class="tab-panel">
+        <div class="panel-header">
+          <h2>系统与操控设置</h2>
+          <p>默认直读 <code>01_完整GLB</code> 原始高精度模型。可按需切换 <code>02_轻量GLB</code> 提速。</p>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-card">
+            <label>模型精度（零修改原始文件）</label>
+            <div class="seg-buttons" id="quality-selector">
+              <button class="seg active" data-quality="full">完整原貌 (01_完整GLB)</button>
+              <button class="seg" data-quality="lite">轻量极速 (02_轻量GLB)</button>
+            </div>
+          </div>
+          <div class="setting-card">
+            <label>鼠标灵敏度 <b id="sens-val">1.00</b></label>
+            <input type="range" id="sens-slider" min="0.3" max="2.5" step="0.05" value="1.0">
+          </div>
+          <div class="setting-card">
+            <label>视野 FOV <b id="fov-val">78°</b></label>
+            <input type="range" id="fov-slider" min="70" max="105" step="1" value="78">
+          </div>
+          <div class="setting-card">
+            <label>主音量 <b id="vol-val">70%</b></label>
+            <input type="range" id="vol-slider" min="0" max="100" step="5" value="70">
+          </div>
+          <div class="setting-card row">
+            <span>静音所有音效</span>
+            <input type="checkbox" id="mute-toggle">
+          </div>
+          <div class="setting-card row">
+            <span>中文战术无线电语音播报</span>
+            <input type="checkbox" id="radio-toggle" checked>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="lobby-footer">
+      <span>模型来源：潮生 · 中国海洋大学外景模型（校园数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:#4ad4e5">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:#4ad4e5">ODbL 1.0</a> · 纹理 <a href="https://polyhaven.com/license" target="_blank" rel="noopener" style="color:#4ad4e5">Poly Haven CC0</a>）</span>
+      <span>纯网页离线/云端直玩 · 原始 GLB 零改动</span>
+    </footer>
+  </section>
+
+  <!-- ================= LOADING ================= -->
+  <section id="loading" class="screen hidden">
+    <div id="loading-bg" class="backdrop"></div>
+    <div class="backdrop-vignette dark"></div>
+    <div class="loading-box">
+      <div class="load-kicker" id="loading-kicker">DEPLOYING · 正在进入战区</div>
+      <h2 id="loading-map">崂山校区</h2>
+      <div class="load-meta">
+        <span id="loading-mode">团队死斗 · 完整原貌</span>
+        <span id="loading-percent">0%</span>
+      </div>
+      <div class="progress-track"><div id="loading-progress" class="progress-fill"></div></div>
+      <div class="load-detail">
+        <span id="loading-phase">初始化引擎…</span>
+        <span id="loading-sub"></span>
+      </div>
+      <p id="loading-brief" class="load-brief"></p>
+      <div class="load-actions hidden" id="load-ready-actions">
+        <button id="enter-btn" class="btn-deploy">
+          <span class="btn-deploy-main" id="enter-btn-label">进入战斗</span>
+          <span class="btn-deploy-sub">CLICK TO START</span>
+        </button>
+      </div>
+      <div class="load-actions hidden" id="load-error-actions">
+        <button id="load-retry-lite" class="btn-secondary">改用轻量版重试</button>
+        <button id="load-back-btn" class="btn-secondary">返回大厅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= IN-GAME FPS HUD ================= -->
+  <section id="game" class="hud hidden">
+    <div id="damage-vignette"></div>
+    <div id="flashbang-overlay"></div>
+    <div id="damage-arcs"></div>
+    <div id="world-markers"></div>
+
+    <div id="sniper-scope" class="hidden">
+      <div class="scope-lens">
+        <div class="scope-h"></div>
+        <div class="scope-v"></div>
+        <div class="scope-dot"></div>
+      </div>
+      <div class="scope-hint">按住 <kbd>Shift</kbd> 屏息稳定</div>
+    </div>
+
+    <div id="compass-wrap">
+      <div id="compass-strip"></div>
+      <div id="compass-caret">▼</div>
+      <div id="compass-deg">N 000°</div>
+    </div>
+
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="184" height="184"></canvas>
+      <div class="minimap-label">
+        <span id="map-label-name">崂山校区</span>
+        <span id="uav-badge" class="hidden">UAV</span>
+      </div>
+    </div>
+
+    <div id="score-strip">
+      <div class="score-team friend"><span class="team-tag">海砺</span><b id="score-friendly">0</b></div>
+      <div class="score-mid">
+        <div id="match-timer">05:00</div>
+        <div id="mode-indicator">团队死斗 · 50</div>
+        <div id="dom-flags" class="hidden">
+          <span class="flag" data-flag="0">A</span>
+          <span class="flag" data-flag="1">B</span>
+          <span class="flag" data-flag="2">C</span>
+        </div>
+      </div>
+      <div class="score-team enemy"><b id="score-hostile">0</b><span class="team-tag">赤潮</span></div>
+    </div>
+
+    <div id="killfeed"></div>
+
+    <div id="crosshair">
+      <i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i>
+      <span class="dot"></span>
+    </div>
+    <div id="hitmarker">
+      <i class="hm1"></i><i class="hm2"></i><i class="hm3"></i><i class="hm4"></i>
+    </div>
+
+    <div id="medal-banner"></div>
+    <div id="score-popups"></div>
+    <div id="announce-banner"><b id="announce-title"></b><small id="announce-sub"></small></div>
+    <div id="reload-hint"></div>
+    <div id="oob-warning" class="hidden">警告：即将离开战区！请立即返回</div>
+    <div id="interaction-tip" class="hidden"></div>
+
+    <div id="vitals-panel">
+      <div class="armor-row"><span class="v-label">护甲</span><div class="v-bar armor"><i id="armor-fill"></i></div><b id="armor-val">0</b></div>
+      <div class="hp-row"><span class="v-label">生命</span><div class="v-bar hp"><i id="health-fill"></i></div><b id="health-val">100</b></div>
+      <div class="stance-row"><span id="stance-tag">站立</span><span id="fps-tag">60 FPS</span></div>
+    </div>
+
+    <div id="weapon-panel">
+      <div class="streak-bar">
+        <div class="streak-item" id="ks-4"><kbd>4</kbd><span>UAV</span></div>
+        <div class="streak-item" id="ks-5"><kbd>5</kbd><span>空袭</span></div>
+        <div class="streak-item" id="ks-6"><kbd>6</kbd><span>护甲</span></div>
+        <div class="streak-count">连杀 <b id="streak-val">0</b></div>
+      </div>
+      <div class="ammo-box">
+        <div class="weapon-info"><small id="hud-weapon-mode">全自动</small><b id="hud-weapon-name">M4A1 · 深蓝改</b></div>
+        <div class="ammo-nums"><span id="hud-mag">30</span><i>/</i><small id="hud-reserve">150</small></div>
+      </div>
+      <div class="equipment-row">
+        <span class="eq"><kbd>1</kbd> 主武</span>
+        <span class="eq"><kbd>2</kbd> 副武</span>
+        <span class="eq"><kbd>V</kbd> 刀</span>
+        <span class="eq"><kbd>G</kbd> 雷 <b id="hud-frag">2</b></span>
+        <span class="eq"><kbd>Q</kbd> 闪 <b id="hud-flash">2</b></span>
+      </div>
+    </div>
+
+    <div id="respawn-overlay" class="hidden">
+      <div class="respawn-box">
+        <small>KILLED IN ACTION</small>
+        <b>你已阵亡</b>
+        <p id="respawn-killer"></p>
+        <div class="respawn-count">正在重新部署：<span id="respawn-sec">3</span>s</div>
+      </div>
+    </div>
+
+    <div id="scoreboard" class="hidden">
+      <div class="sb-card">
+        <div class="sb-head"><b id="sb-map">崂山校区</b><span id="sb-mode">团队死斗</span><span id="sb-time">05:00</span></div>
+        <div class="sb-grid">
+          <div><h4 class="friend">海砺特遣队 (<span id="sb-f-score">0</span>)</h4><table><thead><tr><th>干员</th><th>击杀</th><th>阵亡</th><th>K/D</th></tr></thead><tbody id="sb-f-body"></tbody></table></div>
+          <div><h4 class="enemy">赤潮武装 (<span id="sb-e-score">0</span>)</h4><table><thead><tr><th>干员</th><th>击杀</th><th>阵亡</th><th>K/D</th></tr></thead><tbody id="sb-e-body"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SAILING & FISHING HUD ================= -->
+  <section id="sail-hud" class="hud hidden">
+    <div id="marine-radar-wrap">
+      <canvas id="marine-radar" width="176" height="176"></canvas>
+      <div class="minimap-label"><span id="sail-ship-name">东方红3</span><span id="sail-mode-badge">掌舵航行中</span></div>
+    </div>
+
+    <div id="sail-top-bar">
+      <div class="sail-stat"><small>航速</small><b id="sail-speed">0.0</b><span>节</span></div>
+      <div class="sail-stat"><small>航向</small><b id="sail-heading">090°</b></div>
+      <div class="sail-stat"><small>车钟</small><b id="sail-telegraph">停车</b></div>
+      <div class="sail-stat wide"><small>鱼群探测</small><b id="sail-hotspot">扫描中…</b></div>
+      <div class="sail-stat"><small>渔获</small><b id="sail-catch-count">0 尾 · 0 分</b></div>
+    </div>
+
+    <div id="sail-toast"></div>
+
+    <div id="sail-controls-helm" class="sail-bottom-left">
+      <div class="rudder-wrap"><small>舵角</small><div class="rudder-track"><i id="rudder-bar-thumb"></i></div></div>
+      <div class="sail-keys">
+        <span><kbd>W/S</kbd> 加减速</span>
+        <span><kbd>A/D</kbd> 操舵</span>
+        <span><kbd>B</kbd> 抛锚</span>
+        <span><kbd>H</kbd> 鸣笛</span>
+        <span><kbd>C</kbd> 驾驶台</span>
+        <span class="highlight"><kbd>F</kbd> 走上甲板海钓</span>
+        <span><kbd>Tab</kbd> 鱼类图鉴</span>
+      </div>
+    </div>
+
+    <div id="sail-controls-deck" class="sail-bottom-left hidden">
+      <div class="sail-keys">
+        <span><kbd>WASD</kbd> 甲板走动</span>
+        <span><kbd>右键拖</kbd> 转动视角</span>
+        <span><kbd>左键</kbd> 抛竿/收线</span>
+        <span><kbd>T</kbd> 换钓位</span>
+        <span class="highlight"><kbd>F</kbd> 返回掌舵</span>
+        <span><kbd>Tab</kbd> 鱼类图鉴</span>
+      </div>
+    </div>
+
+    <div id="fishing-ui" class="hidden">
+      <div id="fish-status-text">按住左键蓄力抛竿</div>
+      <div class="fish-bar"><i id="fish-bar-fill"></i></div>
+      <div id="fish-meta"></div>
+    </div>
+
+    <div id="catch-card" class="hidden"></div>
+
+    <div id="fish-cooler" class="sail-modal hidden">
+      <div class="cooler-card">
+        <div class="cooler-head">
+          <h3>深海渔获图鉴与船舱鱼箱</h3>
+          <span id="cooler-summary">图鉴 0/12 · 渔获 0 尾</span>
+        </div>
+        <div id="cooler-grid" class="cooler-grid"></div>
+      </div>
+    </div>
+
+    <div id="sail-pause" class="screen overlay-screen hidden">
+      <div class="pause-card">
+        <small>MARITIME VOYAGE PAUSED</small>
+        <h2>航行暂停</h2>
+        <p id="sail-pause-ship">当前舰船：东方红3</p>
+        <div class="pause-actions">
+          <button id="sail-resume-btn" class="btn-deploy small">继续航行</button>
+          <button id="sail-switch-mode-btn" class="btn-secondary">切换掌舵/垂钓</button>
+          <button id="sail-quit-btn" class="btn-secondary">返回大厅</button>
+        </div>
+        <div class="quick-ship-switch">
+          <small>快速换船出海：</small>
+          <div id="sail-pause-ships" class="seg-buttons"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FPS PAUSE ================= -->
+  <section id="pause" class="screen overlay-screen hidden">
+    <div class="pause-card">
+      <small>OPERATION PAUSED</small>
+      <h2>战术暂停</h2>
+      <p id="pause-meta">崂山校区 · 团队死斗</p>
+      <div class="pause-settings">
+        <label>灵敏度 <b id="p-sens-val">1.00</b><input type="range" id="p-sens" min="0.3" max="2.5" step="0.05" value="1.0"></label>
+        <label>视野 FOV <b id="p-fov-val">78°</b><input type="range" id="p-fov" min="70" max="105" step="1" value="78"></label>
+        <label>音量 <b id="p-vol-val">70%</b><input type="range" id="p-vol" min="0" max="100" step="5" value="70"></label>
+        <label>主武器切换
+          <select id="p-primary">
+            <option value="m4a1">M4A1 · 突击步枪</option>
+            <option value="mp5">MP5-SD · 消音冲锋</option>
+            <option value="m870">M870 · 泵动霰弹</option>
+            <option value="ax50">AX-50 · 狙击步枪</option>
+          </select>
+        </label>
+      </div>
+      <div class="pause-actions">
+        <button id="resume-btn" class="btn-deploy small">继续战斗</button>
+        <button id="restart-btn" class="btn-secondary">重新开局</button>
+        <button id="quit-btn" class="btn-secondary">返回大厅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="results" class="screen overlay-screen hidden">
+    <div class="results-card">
+      <small id="res-kicker">OPERATION COMPLETE</small>
+      <h2 id="res-title">任务胜利</h2>
+      <div id="res-map" class="res-map">崂山校区 · 团队死斗</div>
+      <div class="res-score">
+        <span class="friend"><small>海砺</small><b id="res-f">50</b></span>
+        <i>:</i>
+        <span class="enemy"><small>赤潮</small><b id="res-e">32</b></span>
+      </div>
+      <div class="res-stats">
+        <div><small>击杀</small><b id="res-kills">0</b></div>
+        <div><small>阵亡</small><b id="res-deaths">0</b></div>
+        <div><small>K/D</small><b id="res-kd">0.0</b></div>
+        <div><small>爆头</small><b id="res-hs">0</b></div>
+        <div><small>命中率</small><b id="res-acc">0%</b></div>
+        <div><small>最高连杀</small><b id="res-streak">0</b></div>
+      </div>
+      <div class="pause-actions">
+        <button id="res-replay" class="btn-deploy small">再来一局</button>
+        <button id="res-next" class="btn-secondary">下一张地图</button>
+        <button id="res-lobby" class="btn-secondary">返回大厅</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>
