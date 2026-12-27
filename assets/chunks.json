@@ -1,1 +1,47 @@
-﻿{}
+﻿{
+    "laoshan":  {
+                    "bytes":  367086084,
+                    "parts":  [
+                                  "./assets/models/full/laoshan.glb.p00",
+                                  "./assets/models/full/laoshan.glb.p01",
+                                  "./assets/models/full/laoshan.glb.p02",
+                                  "./assets/models/full/laoshan.glb.p03",
+                                  "./assets/models/full/laoshan.glb.p04",
+                                  "./assets/models/full/laoshan.glb.p05",
+                                  "./assets/models/full/laoshan.glb.p06",
+                                  "./assets/models/full/laoshan.glb.p07"
+                              ]
+                },
+    "yushan":  {
+                   "bytes":  149741824,
+                   "parts":  [
+                                 "./assets/models/full/yushan.glb.p00",
+                                 "./assets/models/full/yushan.glb.p01",
+                                 "./assets/models/full/yushan.glb.p02",
+                                 "./assets/models/full/yushan.glb.p03"
+                             ]
+               },
+    "fushan":  {
+                   "bytes":  102823408,
+                   "parts":  [
+                                 "./assets/models/full/fushan.glb.p00",
+                                 "./assets/models/full/fushan.glb.p01",
+                                 "./assets/models/full/fushan.glb.p02"
+                             ]
+               },
+    "xihaian":  {
+                    "bytes":  104364268,
+                    "parts":  [
+                                  "./assets/models/full/xihaian.glb.p00",
+                                  "./assets/models/full/xihaian.glb.p01",
+                                  "./assets/models/full/xihaian.glb.p02"
+                              ]
+                },
+    "sanya":  {
+                  "bytes":  79700172,
+                  "parts":  [
+                                "./assets/models/full/sanya.glb.p00",
+                                "./assets/models/full/sanya.glb.p01"
+                            ]
+              }
+}
